@@ -1801,12 +1801,20 @@ void GunRuntime::syncHeldCarrier(const CarrierNbt& held) {
                             held.gunId == mLastNbtGunId &&
                             previousKey == held.gunId + "/slot" + std::to_string(held.inventorySlot);
                         if (assignedId) {
-                            if (auto old = mSavedGunMags.find(previousKey); old != mSavedGunMags.end()) {
-                                const auto saved = old->second;
-                                mSavedGunMags.erase(old);
-                                mSavedGunMags[key] = saved;
-                            }
                             mHeldInstanceKey = key;
+                            mSavedGunMags.erase(previousKey);
+                            // Senjata ini sudah pernah dipegang: pulihkan isi magazennya.
+                            if (auto kept = mSavedGunMags.find(key);
+                                kept != mSavedGunMags.end() && !isInventoryFeedLocked()) {
+                                mAmmo = std::clamp(kept->second.ammo, 0, mMaxAmmo);
+                                mBarrel = kept->second.barrel;
+                                if (!mAvailableModes.empty())
+                                    mFireModeIdx = kept->second.fireModeIdx % mAvailableModes.size();
+                                mHeatState.amount = kept->second.heat;
+                                mAnimCtx.ammo = mAmmo;
+                                mAnimCtx.barrel = mBarrel;
+                                mAnimCtx.fireMode = fireModeToLuaInt(mAvailableModes[mFireModeIdx]);
+                            }
                         } else {
                             equipLocked(mSortedGuns[i], mLastTick >= 0.0 ? mLastTick : monotonicNow(), key);
                         }

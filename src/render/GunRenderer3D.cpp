@@ -1348,7 +1348,7 @@ void main() {
         armTex = uploadRgbaTexture(armSkin.data(), 64, 64, false);
         for (int s = 0; s < 2; ++s) {
             const auto armSide = (s == 0) ? model::Arm::Left : model::Arm::Right;
-            auto verts = model::playerArmVertices(armSide, false, false, {64, 64}, 0.0f);
+            auto verts = model::playerArmVertices(armSide, true, false, {64, 64}, 0.0f);
             std::vector<PackedVert> pv;
             std::vector<uint16_t> idx;
             pv.reserve(verts.size());
